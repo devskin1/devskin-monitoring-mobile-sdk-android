@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<incidents format="6" by="lint 8.2.0" type="conditional_incidents">
+
+    <incident
+        id="InlinedApi"
+        severity="warning"
+        message="">
+        <fix-data minSdk="fffffffffff00000" requiresApi="fffffffffe000000"/>
+        <location
+            file="${:*debug*MAIN*sourceProvider*0*javaDir*2}/com/devskin/sdk/collectors/DeviceCollector.kt"
+            line="158"
+            column="56"
+            startOffset="5475"
+            endLine="158"
+            endColumn="94"
+            endOffset="5513"/>
+        <map>
+            <api-levels id="minSdk"
+                value="fffffffffff00000"/>
+            <api-levels id="requiresApi"
+                value="fffffffffe000000"/>
+            <entry
+                name="message"
+                string="Field requires API level 26 (current min is %1$s): `android.os.BatteryManager#BATTERY_PROPERTY_STATUS`"/>
+        </map>
+    </incident>
+
+    <incident
+        id="NewApi"
+        severity="error"
+        message="">
+        <fix-data minSdk="fffffffffff00000" requiresApi="ffffffffffc00000"/>
+        <location
+            file="${:*debug*MAIN*sourceProvider*0*javaDir*2}/com/devskin/sdk/collectors/ScrollCollector.kt"
+            line="101"
+            column="5"
+            startOffset="2956"
+            endLine="101"
+            endColumn="30"
+            endOffset="2981"/>
+        <map>
+            <api-levels id="minSdk"
+                value="fffffffffff00000"/>
+            <api-levels id="requiresApi"
+                value="ffffffffffc00000"/>
+            <entry
+                name="message"
+                string="Call requires API level 23 (current min is %1$s): `android.view.View#setOnScrollChangeListener`"/>
+        </map>
+    </incident>
+
+</incidents>

@@ -1,0 +1,26 @@
+[
+    {
+        "merged": "com.devskin.sdk-merged_res-21:/drawable-anydpi-v21/ic_call_answer_video.xml",
+        "source": "com.devskin.sdk-core-1.12.0-12:/drawable-anydpi-v21/ic_call_answer_video.xml"
+    },
+    {
+        "merged": "com.devskin.sdk-merged_res-21:/drawable-anydpi-v21/ic_call_answer.xml",
+        "source": "com.devskin.sdk-core-1.12.0-12:/drawable-anydpi-v21/ic_call_answer.xml"
+    },
+    {
+        "merged": "com.devskin.sdk-merged_res-21:/drawable-anydpi-v21/ic_call_answer_video_low.xml",
+        "source": "com.devskin.sdk-core-1.12.0-12:/drawable-anydpi-v21/ic_call_answer_video_low.xml"
+    },
+    {
+        "merged": "com.devskin.sdk-merged_res-21:/drawable-anydpi-v21/ic_call_decline.xml",
+        "source": "com.devskin.sdk-core-1.12.0-12:/drawable-anydpi-v21/ic_call_decline.xml"
+    },
+    {
+        "merged": "com.devskin.sdk-merged_res-21:/drawable-anydpi-v21/ic_call_decline_low.xml",
+        "source": "com.devskin.sdk-core-1.12.0-12:/drawable-anydpi-v21/ic_call_decline_low.xml"
+    },
+    {
+        "merged": "com.devskin.sdk-merged_res-21:/drawable-anydpi-v21/ic_call_answer_low.xml",
+        "source": "com.devskin.sdk-core-1.12.0-12:/drawable-anydpi-v21/ic_call_answer_low.xml"
+    }
+]

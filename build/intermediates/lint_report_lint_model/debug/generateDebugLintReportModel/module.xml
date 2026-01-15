@@ -1,0 +1,18 @@
+<lint-module
+    format="1"
+    dir="/var/www/html/devskin-monitoramento-agents/mobile-sdk/src/android"
+    name=":"
+    type="LIBRARY"
+    maven=":mobile-sdk:"
+    agpVersion="8.2.0"
+    buildFolder="build"
+    bootClassPath="/home/raphael/Android/Sdk/platforms/android-34/android.jar:/home/raphael/Android/Sdk/build-tools/34.0.0/core-lambda-stubs.jar"
+    javaSourceLevel="17"
+    compileTarget="android-34"
+    neverShrinking="true">
+  <lintOptions
+      absolutePaths="true"
+      checkReleaseBuilds="true"
+      explainIssues="true"/>
+  <variant name="debug"/>
+</lint-module>

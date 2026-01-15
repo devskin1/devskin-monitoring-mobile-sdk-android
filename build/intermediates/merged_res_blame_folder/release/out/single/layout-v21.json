@@ -1,0 +1,18 @@
+[
+    {
+        "merged": "com.devskin.sdk-merged_res-21:/layout-v21/notification_action.xml",
+        "source": "com.devskin.sdk-core-1.12.0-12:/layout-v21/notification_action.xml"
+    },
+    {
+        "merged": "com.devskin.sdk-merged_res-21:/layout-v21/notification_template_custom_big.xml",
+        "source": "com.devskin.sdk-core-1.12.0-12:/layout-v21/notification_template_custom_big.xml"
+    },
+    {
+        "merged": "com.devskin.sdk-merged_res-21:/layout-v21/notification_action_tombstone.xml",
+        "source": "com.devskin.sdk-core-1.12.0-12:/layout-v21/notification_action_tombstone.xml"
+    },
+    {
+        "merged": "com.devskin.sdk-merged_res-21:/layout-v21/notification_template_icon_group.xml",
+        "source": "com.devskin.sdk-core-1.12.0-12:/layout-v21/notification_template_icon_group.xml"
+    }
+]

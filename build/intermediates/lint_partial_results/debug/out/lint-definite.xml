@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<incidents format="6" by="lint 8.2.0" type="incidents">
+
+    <incident
+        id="ClickableViewAccessibility"
+        severity="warning"
+        message="`onTouch` lambda should call `View#performClick` when a click is detected">
+        <location
+            file="${:*debug*MAIN*sourceProvider*0*javaDir*2}/com/devskin/sdk/DevSkinSDK.kt"
+            line="953"
+            column="29"
+            startOffset="30429"
+            endLine="967"
+            endColumn="6"
+            endOffset="30920"/>
+    </incident>
+
+    <incident
+        id="StaticFieldLeak"
+        severity="warning"
+        message="Do not place Android context classes in static fields; this is a memory leak">
+        <location
+            file="${:*debug*MAIN*sourceProvider*0*javaDir*2}/com/devskin/sdk/collectors/DeviceCollector.kt"
+            line="20"
+            column="5"
+            startOffset="579"
+            endLine="20"
+            endColumn="41"
+            endOffset="615"/>
+    </incident>
+
+    <incident
+        id="StaticFieldLeak"
+        severity="warning"
+        message="Do not place Android context classes in static fields (static reference to `DeviceCollector` which has field `context` pointing to `Context`); this is a memory leak">
+        <location
+            file="${:*debug*MAIN*sourceProvider*0*javaDir*2}/com/devskin/sdk/collectors/DeviceCollector.kt"
+            line="16"
+            column="1"
+            startOffset="422"
+            endLine="290"
+            endColumn="2"
+            endOffset="10490"/>
+    </incident>
+
+    <incident
+        id="StaticFieldLeak"
+        severity="warning"
+        message="Do not place Android context classes in static fields; this is a memory leak">
+        <location
+            file="${:*debug*MAIN*sourceProvider*0*javaDir*2}/com/devskin/sdk/collectors/PerformanceCollector.kt"
+            line="25"
+            column="5"
+            startOffset="780"
+            endLine="25"
+            endColumn="41"
+            endOffset="816"/>
+    </incident>
+
+    <incident
+        id="StaticFieldLeak"
+        severity="warning"
+        message="Do not place Android context classes in static fields (static reference to `PerformanceCollector` which has field `context` pointing to `Context`); this is a memory leak">
+        <location
+            file="${:*debug*MAIN*sourceProvider*0*javaDir*2}/com/devskin/sdk/collectors/PerformanceCollector.kt"
+            line="20"
+            column="1"
+            startOffset="549"
+            endLine="281"
+            endColumn="2"
+            endOffset="8282"/>
+    </incident>
+
+    <incident
+        id="ClickableViewAccessibility"
+        severity="warning"
+        message="`onTouch` lambda should call `View#performClick` when a click is detected">
+        <location
+            file="${:*debug*MAIN*sourceProvider*0*javaDir*2}/com/devskin/sdk/collectors/TouchCollector.kt"
+            line="303"
+            column="29"
+            startOffset="9186"
+            endLine="319"
+            endColumn="6"
+            endOffset="9769"/>
+    </incident>
+
+    <incident
+        id="ClickableViewAccessibility"
+        severity="warning"
+        message="`onTouch` lambda should call `View#performClick` when a click is detected">
+        <location
+            file="${:*debug*MAIN*sourceProvider*0*javaDir*2}/com/devskin/sdk/collectors/TouchCollector.kt"
+            line="40"
+            column="46"
+            startOffset="1101"
+            endLine="43"
+            endColumn="10"
+            endOffset="1214"/>
+    </incident>
+
+    <incident
+        id="OldTargetApi"
+        severity="warning"
+        message="Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details.">
+        <fix-replace
+            description="Update targetSdkVersion to 35"
+            oldString="34"
+            replacement="35"/>
+        <location
+            file="${:*projectDir}/build.gradle.kts"
+            line="12"
+            column="9"
+            startOffset="228"
+            endLine="12"
+            endColumn="23"
+            endOffset="242"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.core:core-ktx than 1.12.0 is available: 1.17.0">
+        <fix-replace
+            description="Change to 1.17.0"
+            family="Update versions"
+            oldString="1.12.0"
+            replacement="1.17.0"/>
+        <location
+            file="${:*projectDir}/build.gradle.kts"
+            line="44"
+            column="21"
+            startOffset="925"
+            endLine="44"
+            endColumn="50"
+            endOffset="954"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.appcompat:appcompat than 1.6.1 is available: 1.7.1">
+        <fix-replace
+            description="Change to 1.7.1"
+            family="Update versions"
+            oldString="1.6.1"
+            replacement="1.7.1"/>
+        <location
+            file="${:*projectDir}/build.gradle.kts"
+            line="45"
+            column="21"
+            startOffset="977"
+            endLine="45"
+            endColumn="55"
+            endOffset="1011"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.recyclerview:recyclerview than 1.3.2 is available: 1.4.0">
+        <fix-replace
+            description="Change to 1.4.0"
+            family="Update versions"
+            oldString="1.3.2"
+            replacement="1.4.0"/>
+        <location
+            file="${:*projectDir}/build.gradle.kts"
+            line="46"
+            column="21"
+            startOffset="1034"
+            endLine="46"
+            endColumn="61"
+            endOffset="1074"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of com.google.code.gson:gson than 2.10.1 is available: 2.11.0">
+        <fix-replace
+            description="Change to 2.11.0"
+            family="Update versions"
+            oldString="2.10.1"
+            replacement="2.11.0"/>
+        <location
+            file="${:*projectDir}/build.gradle.kts"
+            line="49"
+            column="21"
+            startOffset="1231"
+            endLine="49"
+            endColumn="53"
+            endOffset="1263"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.test.ext:junit than 1.1.5 is available: 1.3.0">
+        <fix-replace
+            description="Change to 1.3.0"
+            family="Update versions"
+            oldString="1.1.5"
+            replacement="1.3.0"/>
+        <location
+            file="${:*projectDir}/build.gradle.kts"
+            line="58"
+            column="32"
+            startOffset="1508"
+            endLine="58"
+            endColumn="61"
+            endOffset="1537"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.test.espresso:espresso-core than 3.5.1 is available: 3.7.0">
+        <fix-replace
+            description="Change to 3.7.0"
+            family="Update versions"
+            oldString="3.5.1"
+            replacement="3.7.0"/>
+        <location
+            file="${:*projectDir}/build.gradle.kts"
+            line="59"
+            column="32"
+            startOffset="1571"
+            endLine="59"
+            endColumn="74"
+            endOffset="1613"/>
+    </incident>
+
+</incidents>

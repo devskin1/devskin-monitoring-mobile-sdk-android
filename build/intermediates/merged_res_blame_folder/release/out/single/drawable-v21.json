@@ -1,0 +1,26 @@
+[
+    {
+        "merged": "com.devskin.sdk-merged_res-21:/drawable-v21/abc_dialog_material_background.xml",
+        "source": "com.devskin.sdk-appcompat-1.6.1-8:/drawable-v21/abc_dialog_material_background.xml"
+    },
+    {
+        "merged": "com.devskin.sdk-merged_res-21:/drawable-v21/notification_action_background.xml",
+        "source": "com.devskin.sdk-core-1.12.0-12:/drawable-v21/notification_action_background.xml"
+    },
+    {
+        "merged": "com.devskin.sdk-merged_res-21:/drawable-v21/abc_btn_colored_material.xml",
+        "source": "com.devskin.sdk-appcompat-1.6.1-8:/drawable-v21/abc_btn_colored_material.xml"
+    },
+    {
+        "merged": "com.devskin.sdk-merged_res-21:/drawable-v21/abc_list_divider_material.xml",
+        "source": "com.devskin.sdk-appcompat-1.6.1-8:/drawable-v21/abc_list_divider_material.xml"
+    },
+    {
+        "merged": "com.devskin.sdk-merged_res-21:/drawable-v21/abc_action_bar_item_background_material.xml",
+        "source": "com.devskin.sdk-appcompat-1.6.1-8:/drawable-v21/abc_action_bar_item_background_material.xml"
+    },
+    {
+        "merged": "com.devskin.sdk-merged_res-21:/drawable-v21/abc_edit_text_material.xml",
+        "source": "com.devskin.sdk-appcompat-1.6.1-8:/drawable-v21/abc_edit_text_material.xml"
+    }
+]

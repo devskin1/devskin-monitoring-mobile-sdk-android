@@ -18,6 +18,7 @@ import org.json.JSONObject
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ConcurrentLinkedQueue
 
@@ -29,7 +30,7 @@ typealias OnErrorCallback = (Throwable) -> Unit
 data class DevSkinConfig(
     val apiKey: String,
     val appId: String,
-    val apiUrl: String = "https://api.devskin.com.br",
+    val apiUrl: String = "https://api-monitoring.devskin.com",
     val debug: Boolean = false,
     val sessionRecording: SessionRecordingConfig = SessionRecordingConfig(),
     val performance: PerformanceConfig = PerformanceConfig(),
@@ -571,25 +572,28 @@ object DevSkin {
                 doOutput = true
             }
 
-            var payloadMap = mutableMapOf<String, Any?>(
-                "events" to eventsToSend.map { eventToJson(it) },
-                "session_id" to sessionId,
-                "user_id" to currentUser?.id,
-                "apiKey" to config!!.apiKey,
-                "applicationId" to config!!.appId
-            )
+            val eventsJsonArray = JSONArray()
+            eventsToSend.forEach { eventsJsonArray.put(eventToJson(it)) }
+
+            val payload = JSONObject().apply {
+                put("events", eventsJsonArray)
+                put("apiKey", config!!.apiKey)
+                put("applicationId", config!!.appId)
+            }
 
             // Apply beforeSend hook
             config?.beforeSend?.let { beforeSend ->
+                val payloadMap = mutableMapOf<String, Any?>(
+                    "events" to eventsToSend.map { eventToJson(it) },
+                    "apiKey" to config!!.apiKey,
+                    "applicationId" to config!!.appId
+                )
                 val processed = beforeSend(payloadMap)
                 if (processed == null) {
                     log("beforeSend returned null, skipping send")
                     return@withContext
                 }
-                payloadMap = processed
             }
-
-            val payload = JSONObject(payloadMap as Map<*, *>)
 
             OutputStreamWriter(connection.outputStream).use {
                 it.write(payload.toString())
@@ -601,26 +605,22 @@ object DevSkin {
             connection.disconnect()
         } catch (e: Exception) {
             log("Failed to send events: ${e.message}")
-            // Call onError callback
             config?.onError?.invoke(e)
-            // Re-queue events on failure
             eventsToSend.forEach { eventQueue.add(it) }
         }
     }
 
     private fun eventToJson(event: DevSkinEvent): JSONObject {
         return JSONObject().apply {
-            put("id", event.id)
-            put("type", event.type.value)
-            put("name", event.name)
-            put("timestamp", event.timestamp)
-            put("session_id", event.sessionId)
+            put("applicationId", config!!.appId)
+            put("eventName", event.name)
+            put("eventType", event.type.value)
+            put("timestamp", formatDateISO(Date(event.timestamp)))
+            put("sessionId", event.sessionId)
+            currentUser?.id?.let { put("userId", it) }
             event.properties?.let { put("properties", JSONObject(it)) }
-            put("context", JSONObject().apply {
-                put("device", deviceInfoToJson(event.context.device))
-                put("app", appInfoToJson(event.context.app))
-                event.context.screen?.let { put("screen", screenInfoToJson(it)) }
-            })
+            event.context.screen?.let { put("pageUrl", "mobile://${it.name}") }
+            event.context.screen?.let { put("pageTitle", it.name) }
         }
     }
 
@@ -933,8 +933,63 @@ object DevSkin {
     }
 
     private fun trackSessionStart() {
+        scope.launch {
+            createSession()
+        }
         track("session_start", mapOf("session_id" to sessionId))
     }
+
+    private suspend fun createSession() = withContext(Dispatchers.IO) {
+        val cfg = config ?: return@withContext
+        val device = deviceInfo ?: return@withContext
+        val app = appInfo ?: return@withContext
+
+        try {
+            val url = URL("${cfg.apiUrl}/v1/rum/sessions")
+            val connection = url.openConnection() as HttpURLConnection
+
+            val payload = JSONObject().apply {
+                put("sessionId", sessionId)
+                put("applicationId", cfg.appId)
+                put("platform", "mobile-android")
+                put("anonymousId", UUID.randomUUID().toString())
+                put("startedAt", formatDateISO(Date()))
+                put("deviceType", device.deviceType)
+                put("deviceModel", "${device.manufacturer} ${device.model}")
+                put("osName", device.osName)
+                put("osVersion", device.osVersion)
+                put("screenWidth", device.screenWidth)
+                put("screenHeight", device.screenHeight)
+                put("apiKey", cfg.apiKey)
+                currentUser?.id?.let { put("userId", it) }
+            }
+
+            connection.apply {
+                requestMethod = "POST"
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("X-API-Key", cfg.apiKey)
+                setRequestProperty("X-App-Id", cfg.appId)
+                setRequestProperty("X-Platform", "mobile")
+                doOutput = true
+            }
+
+            OutputStreamWriter(connection.outputStream).use {
+                it.write(payload.toString())
+            }
+
+            val responseCode = connection.responseCode
+            log("Session created: $sessionId, status: $responseCode")
+            connection.disconnect()
+        } catch (e: Exception) {
+            log("Failed to create session: ${e.message}")
+        }
+    }
+
+    private val isoDateFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply {
+        timeZone = TimeZone.getTimeZone("UTC")
+    }
+
+    private fun formatDateISO(date: Date): String = isoDateFormat.format(date)
 
     private fun log(message: String) {
         if (config?.debug == true) {

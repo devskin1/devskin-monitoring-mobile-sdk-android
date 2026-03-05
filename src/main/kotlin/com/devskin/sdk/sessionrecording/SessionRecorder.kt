@@ -14,6 +14,7 @@ import java.lang.ref.WeakReference
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.CopyOnWriteArraySet
+import com.devskin.sdk.transport.MobileTransport
 
 // MARK: - Session Recorder
 object SessionRecorder {
@@ -23,11 +24,28 @@ object SessionRecorder {
     private val maskedViews = CopyOnWriteArraySet<Int>()
     private var captureHandler: Handler? = null
     private var captureRunnable: Runnable? = null
+    private var flushHandler: Handler? = null
+    private var flushRunnable: Runnable? = null
     private var sessionId: String = ""
     private var frameIndex: Int = 0
     private var currentActivityRef: WeakReference<Activity>? = null
+    private var currentScreen: String = ""
+
+    // rrweb-compatible event types
+    private const val TYPE_FULL_SNAPSHOT = 2
+    private const val TYPE_INCREMENTAL_SNAPSHOT = 3
+    private const val TYPE_META = 4
+    private const val TYPE_CUSTOM = 5
+
+    // Incremental snapshot sources
+    private const val SOURCE_MOUSE_INTERACTION = 2
+    private const val SOURCE_SCROLL = 3
 
     private const val CAPTURE_INTERVAL_MS = 100L // 10 FPS
+    private const val FLUSH_INTERVAL_MS = 5000L // 5 seconds
+    private const val MAX_EVENTS = 100
+    private val pendingEvents = Collections.synchronizedList(mutableListOf<JSONObject>())
+
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply {
         timeZone = TimeZone.getTimeZone("UTC")
     }
@@ -64,6 +82,16 @@ object SessionRecorder {
             }
         }
         captureHandler?.post(captureRunnable!!)
+
+        // Start periodic flush
+        flushHandler = Handler(Looper.getMainLooper())
+        flushRunnable = object : Runnable {
+            override fun run() {
+                flushEvents()
+                flushHandler?.postDelayed(this, FLUSH_INTERVAL_MS)
+            }
+        }
+        flushHandler?.postDelayed(flushRunnable!!, FLUSH_INTERVAL_MS)
     }
 
     fun stopRecording() {
@@ -73,6 +101,89 @@ object SessionRecorder {
         captureRunnable?.let { captureHandler?.removeCallbacks(it) }
         captureHandler = null
         captureRunnable = null
+
+        // Flush remaining events and stop flush timer
+        flushEvents()
+        flushRunnable?.let { flushHandler?.removeCallbacks(it) }
+        flushHandler = null
+        flushRunnable = null
+    }
+
+    fun setCurrentScreen(screenName: String) {
+        if (screenName == currentScreen) return
+        val previousScreen = currentScreen
+        currentScreen = screenName
+
+        if (isRecording) {
+            // Add FullSnapshot for screen change
+            pendingEvents.add(JSONObject().apply {
+                put("type", TYPE_FULL_SNAPSHOT)
+                put("data", JSONObject().apply {
+                    put("screen", screenName)
+                    put("previousScreen", previousScreen)
+                })
+                put("timestamp", System.currentTimeMillis())
+            })
+
+            // Add Meta event
+            pendingEvents.add(JSONObject().apply {
+                put("type", TYPE_META)
+                put("data", JSONObject().apply {
+                    put("href", screenName)
+                })
+                put("timestamp", System.currentTimeMillis())
+            })
+
+            checkFlush()
+        }
+    }
+
+    fun recordTouch(type: String, x: Float, y: Float, screenName: String) {
+        if (!isRecording) return
+        pendingEvents.add(JSONObject().apply {
+            put("type", TYPE_INCREMENTAL_SNAPSHOT)
+            put("data", JSONObject().apply {
+                put("source", SOURCE_MOUSE_INTERACTION)
+                put("x", x.toDouble())
+                put("y", y.toDouble())
+                put("touchType", type)
+                put("screenName", screenName)
+            })
+            put("timestamp", System.currentTimeMillis())
+        })
+        checkFlush()
+    }
+
+    fun recordScroll(scrollY: Float, scrollDepth: Int, screenName: String) {
+        if (!isRecording) return
+        pendingEvents.add(JSONObject().apply {
+            put("type", TYPE_INCREMENTAL_SNAPSHOT)
+            put("data", JSONObject().apply {
+                put("source", SOURCE_SCROLL)
+                put("y", scrollY.toDouble())
+                put("scrollDepth", scrollDepth)
+                put("screenName", screenName)
+            })
+            put("timestamp", System.currentTimeMillis())
+        })
+        checkFlush()
+    }
+
+    private fun checkFlush() {
+        if (pendingEvents.size >= MAX_EVENTS) {
+            flushEvents()
+        }
+    }
+
+    private fun flushEvents() {
+        if (pendingEvents.isEmpty()) return
+        val eventsToSend = synchronized(pendingEvents) {
+            val copy = JSONArray()
+            pendingEvents.forEach { copy.put(it) }
+            pendingEvents.clear()
+            copy
+        }
+        MobileTransport.sendRecordingEvents(eventsToSend)
     }
 
     // MARK: - Mask Views
@@ -214,15 +325,23 @@ object SessionRecorder {
     }
 
     private fun sendSnapshot(snapshot: SnapshotNode) {
-        val data = JSONObject().apply {
-            put("sessionId", sessionId)
-            put("frameIndex", frameIndex)
-            put("timestamp", dateFormat.format(Date()))
-            put("snapshot", snapshot.toJson())
+        // Wrap as rrweb event: first frame = FullSnapshot, rest = IncrementalSnapshot (Custom with snapshot data)
+        val eventType = if (frameIndex == 0) TYPE_FULL_SNAPSHOT else TYPE_CUSTOM
+        val event = JSONObject().apply {
+            put("type", eventType)
+            put("data", JSONObject().apply {
+                put("tag", "native_snapshot")
+                put("payload", JSONObject().apply {
+                    put("frameIndex", frameIndex)
+                    put("snapshot", snapshot.toJson())
+                    put("screenName", currentScreen)
+                })
+            })
+            put("timestamp", System.currentTimeMillis())
         }
 
-        // Send to backend (we'll use a dedicated endpoint)
-        // MobileTransport.sendSessionRecordingFrame(data)
+        pendingEvents.add(event)
+        checkFlush()
     }
 }
 

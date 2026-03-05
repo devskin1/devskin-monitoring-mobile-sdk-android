@@ -95,6 +95,19 @@ object MobileTransport {
         enqueue(QueueType.HEATMAP, json)
     }
 
+    // MARK: - Session Recording
+    fun sendRecordingEvents(events: JSONArray) {
+        if (events.length() == 0) return
+        scope.launch {
+            val payload = JSONObject().apply {
+                put("session_id", sessionId)
+                put("events", events)
+                put("timestamp", dateFormat.format(Date()))
+            }
+            sendToBackend("/v1/rum/recordings", payload)
+        }
+    }
+
     // MARK: - Screen View
     fun sendScreenView(screenView: ScreenViewData) {
         enqueue(QueueType.SCREEN, screenView.toJson())

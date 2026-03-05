@@ -21,6 +21,10 @@ import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ConcurrentLinkedQueue
+import com.devskin.sdk.sessionrecording.SessionRecorder
+import com.devskin.sdk.sessionrecording.SessionRecordingActivityCallbacks
+import com.devskin.sdk.transport.MobileTransport
+import com.devskin.sdk.transport.TransportConfig
 
 // MARK: - Callbacks
 typealias BeforeSendCallback = (MutableMap<String, Any?>) -> MutableMap<String, Any?>?
@@ -215,6 +219,20 @@ object DevSkin {
         setupLifecycleCallbacks(context)
         setupCrashHandler()
 
+        // Configure MobileTransport
+        MobileTransport.configure(context, TransportConfig(
+            apiKey = config.apiKey,
+            appId = config.appId,
+            apiUrl = config.apiUrl,
+            debug = config.debug
+        ))
+        MobileTransport.setSessionId(sessionId)
+
+        // Setup session recording
+        if (config.sessionRecording.enabled) {
+            setupSessionRecording(context)
+        }
+
         // Track session start
         trackSessionStart()
 
@@ -242,6 +260,11 @@ object DevSkin {
 
         val previousScreen = currentScreen
         currentScreen = screenName
+
+        // Notify session recorder of screen change
+        if (config?.sessionRecording?.enabled == true) {
+            SessionRecorder.setCurrentScreen(screenName)
+        }
 
         val props = (properties ?: emptyMap()).toMutableMap()
         props["screen_name"] = screenName
@@ -386,6 +409,11 @@ object DevSkin {
     ) {
         if (!isInitialized || config?.heatmap?.trackTouches != true) return
 
+        // Also record touch for session replay
+        if (config?.sessionRecording?.enabled == true) {
+            SessionRecorder.recordTouch(type, x, y, screenName)
+        }
+
         val screenWidth = deviceInfo?.screenWidth?.toFloat() ?: 1f
         val screenHeight = deviceInfo?.screenHeight?.toFloat() ?: 1f
 
@@ -497,6 +525,11 @@ object DevSkin {
         if (maxScrollY <= 0) return
 
         val scrollDepth = ((scrollY / maxScrollY) * 100).coerceIn(0f, 100f).toInt()
+
+        // Also record scroll for session replay
+        if (config?.sessionRecording?.enabled == true) {
+            SessionRecorder.recordScroll(scrollY, scrollDepth, screenName ?: currentScreen)
+        }
 
         val props = mutableMapOf<String, Any>(
             "scrollDepth" to scrollDepth,
@@ -864,6 +897,21 @@ object DevSkin {
         } catch (e: Exception) {
             null
         }
+    }
+
+    private fun setupSessionRecording(context: Context) {
+        SessionRecorder.configure(
+            sampleRate = config!!.sessionRecording.sampleRate,
+            maskAllTextInputs = config!!.sessionRecording.maskAllTextInputs
+        )
+        SessionRecorder.setSessionId(sessionId)
+
+        // Register activity lifecycle callbacks for recording
+        val app = context.applicationContext as? Application
+        app?.registerActivityLifecycleCallbacks(SessionRecordingActivityCallbacks())
+
+        SessionRecorder.startRecording()
+        log("Session recording started")
     }
 
     private fun setupFlushTimer() {
